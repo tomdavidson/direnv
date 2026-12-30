@@ -220,10 +220,13 @@ create-release: dist ## Create GitHub release with binaries (CI only)
 		echo "GITHUB_REF_NAME is not set. This target is meant to be run in GitHub Actions."; \
 		exit 1; \
 	fi
+	@echo "Generating checksums..."
+	@cd $(DISTDIR) && sha256sum direnv.* > direnv-checksums.txt
 	@echo "Extracting release notes from CHANGELOG.md..."
 	@release_notes=$$(awk '/^==================/{if(headers>0) exit} /^==================/{headers++; next} headers>0' CHANGELOG.md | sed -E '/^v?[0-9]+\.[0-9]+\.[0-9]+ \//d'); \
 	gh release create "$$GITHUB_REF_NAME" \
 		--title "Release $$GITHUB_REF_NAME" \
 		--notes "$$release_notes" \
 		--verify-tag \
-		$(DISTDIR)/direnv.*
+		$(DISTDIR)/direnv.* \
+		$(DISTDIR)/direnv-checksums.txt
